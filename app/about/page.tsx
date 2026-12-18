@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import BooksSection from "@/components/books-section";
 import { channels } from "@/lib/channels";
 
 export const metadata: Metadata = {
@@ -95,6 +96,8 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      <BooksSection />
 
       <section className="about-contact section-wrap">
         <div>

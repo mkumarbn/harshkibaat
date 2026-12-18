@@ -35,6 +35,31 @@ What the client asked for, and what was done:
    tag, play button, filter button and the video popup use the channel's
    colour.
 
+### December 2026 additions (reference: omkarchaudhary.com)
+
+Harsh shared <https://omkarchaudhary.com/> as a reference and asked for a
+Contribute page like his Instagram post (UPI + QR). Taken from the
+reference, in the site's own style:
+
+1. **Contribute page** (`app/contribute/page.tsx`, settings in
+   `lib/support.ts`): UPI card (QR code + UPI ID with Copy + "Pay with UPI
+   app" button on phones), PayPal card for supporters abroad, a "voluntary,
+   any amount" panel, four free ways to help, and a collaborations block.
+   The QR code is generated from `UPI_ID` at build time, so it always matches
+   the ID shown. While `UPI_ID` is empty the UPI card asks people to message
+   on WhatsApp instead.
+2. **Contribute tab**: red button in the tab bar, at the right on desktop and
+   third on phones so it's visible without scrolling. Footer links too.
+3. **Homepage support band** (`components/support-band.tsx`) after the
+   channel sections, linking to /contribute.
+4. **Books section** (`components/books-section.tsx`, data in `lib/books.ts`)
+   on the homepage and About page. Covers are typographic placeholders and
+   the Amazon links are searches until the client sends real covers and
+   product links.
+5. **Share bar** (`components/share-bar.tsx`) at the end of the homepage:
+   share on WhatsApp, the phone's share sheet, copy link, join the WhatsApp
+   channel.
+
 ## Design system
 
 All values live in `app/globals.css` under `:root`.
@@ -125,6 +150,21 @@ thumbnail labels: LIVE, Global Harsh, Harsh Kumar.
    badge and "View channel" link, then the latest video large on the left and
    the next 5 (`LIST_LENGTH`) in a vertical list on the right.
 
+3. **Latest on Facebook** (`components/social-feeds.tsx`, `lib/facebook.ts`):
+   - When `FACEBOOK_PAGE_ACCESS_TOKEN` is set, the server fetches the 6
+     latest posts from the Graph API (`/me/posts`, refreshed every 15
+     minutes). They show as cards in the site's design: image, text clipped to
+     4 lines, date and "View on Facebook". The grid is 3 columns on desktop, 2
+     on tablets and 1 on phones.
+   - Without a token, or if the request fails, the section falls back to
+     Facebook's Page Plugin embed (`components/facebook-page-plugin.tsx`) with
+     a "See all posts" link. The embed often shows no posts to logged-out
+     visitors, which is why the token is recommended.
+   - The X feed was removed (Oct 2026): X only offers reliable feeds through a
+     paid API. The X icon links in the header, hero and footer remain.
+
+The hero description is based on the facts on the About page.
+
 The hero description is based on the facts on the About page. Get the
 client's approval before changing it.
 
@@ -175,7 +215,54 @@ client's approval before changing it.
      --screenshot="$env:TEMP\phones.png" "file:///C:/path/to/phone.html"
    ```
 
+## Facebook Page access token
+
+The homepage reads posts with a Page access token that never expires. Only
+someone who is an **admin of the Facebook page** can create it. It's free.
+
+1. **Create a Meta app.** Go to <https://developers.facebook.com/apps>, log in
+   as a page admin, then choose **Create app**. Pick the "Other" use case and
+   the **Business** app type, and name it something like "Harsh ki Baat
+   Website". The app can stay in Development mode: reading your own page's
+   posts doesn't need App Review.
+2. **Get a short-lived user token.** Open the Graph API Explorer at
+   <https://developers.facebook.com/tools/explorer/>. Select your app at the
+   top right. Under **Permissions** add `pages_show_list` and
+   `pages_read_engagement`. Click **Generate Access Token**, and when
+   Facebook asks, tick the Harsh ki Baat page.
+3. **Make it long-lived.** Open the Access Token Debugger at
+   <https://developers.facebook.com/tools/debug/accesstoken/>, paste the token
+   from step 2, click **Debug**, then **Extend Access Token** at the bottom.
+   Copy the new long-lived token.
+4. **Get the Page token.** Back in the Graph API Explorer, paste the
+   long-lived token into the **Access Token** box and run
+   `GET me/accounts?fields=name,access_token`. Find the Harsh ki Baat page in
+   the result and copy its `access_token`. Because it was made from a
+   long-lived token, this Page token doesn't expire.
+5. **Check it.** Paste the Page token into the Access Token Debugger. It
+   should show **Type: Page**, **Expires: Never** and the two permissions.
+   Optionally run `GET me/posts` with it in the Explorer to see the posts.
+6. **Add it to the site.** In `.env.local`, add:
+
+   ```
+   FACEBOOK_PAGE_ACCESS_TOKEN=paste-the-page-token-here
+   ```
+
+   Restart `npm run dev`, or for production rebuild with `npm run build`.
+   On Vercel, add the same variable under Project → Settings → Environment
+   Variables (Production), then redeploy.
+
+Keep the token secret. Don't paste it into chats, commit it or prefix it with
+`NEXT_PUBLIC_`. The token stops working if the admin who created it loses
+admin access, changes their Facebook password or removes the app. In that
+case, repeat the steps. If the token is invalid, the site logs "Could not
+load Facebook posts" and falls back to the embed.
+
 ## Open items
+
+- `UPI_ID` in `lib/support.ts` is empty: the UPI ID from Harsh's Instagram
+  QR post is needed. Confirm the payee name (`UPI_PAYEE_NAME`) too.
+- Real book covers and Amazon product links for both books.
 
 - The client hasn't yet approved the hero description wording.
 - The terms page still has sample text (see `README.md`).

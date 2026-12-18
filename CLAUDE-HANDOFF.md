@@ -52,6 +52,10 @@ updated when significant project decisions or deployment status changes.
   channel/search/sort controls.
 - `app/about/page.tsx` — About content and portrait.
 - `app/contact/page.tsx`, `components/contact-form.tsx` — contact form UI.
+- `app/contribute/page.tsx`, `lib/support.ts` — Contribute page (UPI QR
+  generated from `UPI_ID`, PayPal). `UPI_ID` still needs the real value.
+- `components/books-section.tsx`, `lib/books.ts`, `components/share-bar.tsx`,
+  `components/support-band.tsx` — homepage/About additions (Dec 2026).
 - `app/api/contact/route.ts` — validation and SMTP delivery.
 - `app/api/videos/route.ts`, `lib/youtube.ts`, `lib/channels.ts` — video feeds
   and channel metadata.
@@ -101,7 +105,8 @@ updated when significant project decisions or deployment status changes.
 - After linking/creating the Vercel project, set production environment
   variables in Vercel project settings: `MAIL_HOST`, `MAIL_PORT`,
   `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_ENCRYPTION`, `MAIL_FROM_ADDRESS`,
-  `MAIL_FROM_NAME`, and `NEXT_PUBLIC_SITE_URL`. Add `YOUTUBE_API_KEY` only if
+  `MAIL_FROM_NAME`, `NEXT_PUBLIC_SITE_URL`, and `FACEBOOK_PAGE_ACCESS_TOKEN`
+  (homepage Facebook posts; steps in `DESIGN-GUIDE.md`). Add `YOUTUBE_API_KEY` only if
   archive pagination is required. Never enter secrets in chat or commit them.
 - Deploy production with `npx vercel --prod`. Add the custom domain in Vercel
   and configure DNS there if the site should use `harshkibaat.com`.
@@ -118,3 +123,7 @@ updated when significant project decisions or deployment status changes.
   “Another next dev server is already running” means a server/lock already
   exists; reuse it or stop it cleanly before starting another.
 - Do not kill a process without confirming its exact PID and command.
+- Testing the dev server from a phone on the Wi-Fi (e.g. `http://192.168.31.x:3000`)
+  needs that address in `allowedDevOrigins` (`next.config.ts`, currently
+  `192.168.*.*`); otherwise Next.js blocks the scripts and buttons/tabs do
+  nothing. Restart `npm run dev` after changing it.

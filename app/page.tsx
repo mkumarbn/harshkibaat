@@ -1,9 +1,14 @@
 import Image from "next/image";
 import type { Metadata } from "next";
+import BooksSection from "@/components/books-section";
 import ChannelBadge from "@/components/channel-badge";
 import ChannelSection from "@/components/channel-section";
+import ShareBar from "@/components/share-bar";
+import SocialFeeds from "@/components/social-feeds";
+import SupportBand from "@/components/support-band";
 import SocialIcon, { socialLinks } from "@/components/social-icon";
 import { channels } from "@/lib/channels";
+import { getFacebookPosts } from "@/lib/facebook";
 import { getChannelStats, getRecentFeeds } from "@/lib/youtube";
 
 export const metadata: Metadata = {
@@ -17,7 +22,7 @@ const heroSocialIds = ["facebook", "x", "instagram", "youtube"];
 const heroSocialLinks = socialLinks.filter((link) => heroSocialIds.includes(link.id));
 
 export default async function HomePage() {
-  const [feeds, channelStats] = await Promise.all([getRecentFeeds(), getChannelStats()]);
+  const [feeds, channelStats, facebookPosts] = await Promise.all([getRecentFeeds(), getChannelStats(), getFacebookPosts()]);
 
   return (
     <main id="main-content">
@@ -75,6 +80,14 @@ export default async function HomePage() {
         const feed = feeds.find((item) => item.channel.id === channel.id) ?? { channel, videos: [], nextPageToken: null };
         return <ChannelSection key={channel.id} feed={feed} />;
       })}
+
+      <SupportBand />
+
+      <SocialFeeds posts={facebookPosts} />
+
+      <BooksSection />
+
+      <ShareBar />
     </main>
   );
 }

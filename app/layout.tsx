@@ -101,6 +101,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 <Link href="/videos">Videos</Link>
                 <Link href="/about-us">About</Link>
                 <Link href="/contact">Contact</Link>
+                <Link href="/contribute">Contribute</Link>
                 <Link href="/terms-and-conditions">Terms &amp; Conditions</Link>
               </nav>
               <div className="footer-social" aria-label="Stay connected">
@@ -110,7 +111,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 <a href="https://x.com/harshktweets" target="_blank" rel="noreferrer">X</a>
                 <a href="https://whatsapp.com/channel/0029Va8no0142DcmHeE13N1u" target="_blank" rel="noreferrer">WhatsApp channel</a>
                 <a href="https://harsh-ki-baat.blogspot.com/" target="_blank" rel="noreferrer">Blog</a>
-                <a href="https://paypal.me/harshkibaat" target="_blank" rel="noreferrer">Support</a>
+                <Link href="/contribute">Support us</Link>
               </div>
             </div>
             <small>© {new Date().getFullYear()} Harsh ki Baat. All rights reserved.</small>
