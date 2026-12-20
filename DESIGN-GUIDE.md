@@ -53,9 +53,12 @@ reference, in the site's own style:
 3. **Homepage support band** (`components/support-band.tsx`) after the
    channel sections, linking to /contribute.
 4. **Books section** (`components/books-section.tsx`, data in `lib/books.ts`)
-   on the homepage and About page. Covers are typographic placeholders and
-   the Amazon links are searches until the client sends real covers and
-   product links.
+   on the homepage and About page. Each book shows its Hindi and English
+   cover side by side (`public/books/`, from `../Extra/Book*.jpeg`) with a
+   buy button per edition. The Hindi *Hindutva Ki Hattrick* image is a 3D
+   mock-up (cropped from the original), so it is flagged `mockup` and drawn
+   without the cover shadow. The Amazon links are searches until the client
+   sends the product links.
 5. **Share bar** (`components/share-bar.tsx`) at the end of the homepage:
    share on WhatsApp, the phone's share sheet, copy link, join the WhatsApp
    channel.
@@ -262,7 +265,9 @@ load Facebook posts" and falls back to the embed.
 
 - `UPI_ID` in `lib/support.ts` is empty: the UPI ID from Harsh's Instagram
   QR post is needed. Confirm the payee name (`UPI_PAYEE_NAME`) too.
-- Real book covers and Amazon product links for both books.
+- Amazon product links for the four book editions. A larger English
+  *Hattrick of Rising Hindutva* cover would help: the current one is only
+  250×400 pixels.
 
 - The client hasn't yet approved the hero description wording.
 - The terms page still has sample text (see `README.md`).

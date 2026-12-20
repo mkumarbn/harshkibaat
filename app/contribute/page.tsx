@@ -29,7 +29,7 @@ const otherWays = [
   },
   {
     title: "Read the books",
-    text: "Hindutva Ki Hattrick and Amit Shah: Performer to Reformer are available on Amazon.",
+    text: "Hindutva Ki Hattrick and Performer to Reformer are available in Hindi and English on Amazon.",
     href: "/about-us#books-heading",
     cta: "See the books",
     internal: true,
