@@ -9,35 +9,70 @@ export type ChannelStats = {
   videos: string;
 };
 
+const STATS_TTL = 6 * 60 * 60 * 1000;
+const STATS_RETRY = 15 * 60 * 1000;
+// The channel page is over 2 MB, more than Next.js's fetch cache accepts, so the result
+// is kept in memory instead; otherwise every page render downloads the page again.
+let statsCache: { value: ChannelStats | null; expires: number } | null = null;
+
+const UNITS: Record<string, string> = { thousand: "K", million: "M", billion: "B", k: "K", m: "M", b: "B" };
+const COUNT = String.raw`([\d.,]+)\s*(thousand|million|billion|[kmb])?`;
+
+function formatCount(number: string, unit?: string) {
+  return `${number}${unit ? UNITS[unit.toLowerCase()] : ""}`;
+}
+
+// Reads the counts from the channel header only: the same page also lists the
+// featured channels, each with its own subscriber and video counts.
+function parseChannelStats(html: string): ChannelStats | null {
+  const start = html.indexOf('"header":{"pageHeaderRenderer"');
+  if (start === -1) return null;
+  const header = html.slice(start, start + 40_000);
+
+  // Current layout (Dec 2026): "accessibilityLabel":"1.12 million subscribers, 5.8K videos"
+  const combined = header.match(new RegExp(`"accessibilityLabel":"${COUNT} subscribers?, ${COUNT} videos?"`, "i"));
+  if (combined) {
+    return { subscribers: formatCount(combined[1], combined[2]), videos: formatCount(combined[3], combined[4]) };
+  }
+
+  // Older layout: separate "1.12M subscribers" and "5.8K videos" parts.
+  const subscribers = header.match(new RegExp(`"content":"${COUNT} subscribers?"`, "i"));
+  const videos = header.match(new RegExp(`"content":"${COUNT} videos?"`, "i"));
+  if (subscribers && videos) {
+    return { subscribers: formatCount(subscribers[1], subscribers[2]), videos: formatCount(videos[1], videos[2]) };
+  }
+  return null;
+}
+
+// Subscriber and video counts for the homepage hero. Returns null (and the hero hides
+// the counts) when YouTube can't be reached or changes its page layout.
 export async function getChannelStats(): Promise<ChannelStats | null> {
+  if (statsCache && statsCache.expires > Date.now()) return statsCache.value;
+
+  let value: ChannelStats | null = null;
   try {
     const response = await fetch("https://www.youtube.com/@harshkibaatLIVE/featured", {
-      headers: { "User-Agent": "Mozilla/5.0" },
+      headers: { "User-Agent": "Mozilla/5.0", "Accept-Language": "en" },
+      // Keeps the homepage static. Next.js will log that it can't cache the >2 MB page;
+      // the in-memory cache above covers that.
       next: { revalidate: 21_600 },
       signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) {
       throw new Error(`YouTube channel page returned ${response.status}.`);
     }
-
-    const html = await response.text();
-    const match = html.match(
-      /"metadataParts":\[\{"text":\{"content":"([\d.,]+\s*[kKmMbB]?) subscribers"\}[\s\S]{0,400}?"text":\{"content":"([\d.,]+\s*[kKmMbB]?) videos"/i,
-    );
-    if (!match) {
-      throw new Error("YouTube channel statistics were not found in the channel page.");
+    value = parseChannelStats(await response.text());
+    if (!value) {
+      throw new Error("the counts were not found in the channel page; YouTube may have changed its layout (see parseChannelStats in lib/youtube.ts).");
     }
-
-    const formatCount = (value: string) => value.replace(/\s*([kmb])$/i, (_, unit: string) => unit.toUpperCase());
-    return {
-      subscribers: formatCount(match[1]),
-      videos: formatCount(match[2]),
-    };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
-    console.error(`Could not load Harsh ki Baat LIVE channel statistics: ${message}`);
-    return null;
+    // A warning, not an error: the page still works without the counts.
+    console.warn(`Harsh ki Baat LIVE subscriber/video counts are hidden: ${message}`);
   }
+
+  statsCache = { value, expires: Date.now() + (value ? STATS_TTL : STATS_RETRY) };
+  return value;
 }
 
 function decodeXml(value: string) {

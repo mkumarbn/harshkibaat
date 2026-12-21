@@ -52,8 +52,8 @@ updated when significant project decisions or deployment status changes.
   channel/search/sort controls.
 - `app/about/page.tsx` — About content and portrait.
 - `app/contact/page.tsx`, `components/contact-form.tsx` — contact form UI.
-- `app/contribute/page.tsx`, `lib/support.ts` — Contribute page (UPI QR
-  generated from `UPI_ID`, PayPal). `UPI_ID` still needs the real value.
+- `app/contribute/page.tsx`, `lib/support.ts` — Contribute page (Harsh's UPI
+  QR in `public/upi-qr.png`, UPI ID `harsh.ntimes-1@okaxis`, PayPal).
 - `components/books-section.tsx`, `lib/books.ts`, `components/share-bar.tsx`,
   `components/support-band.tsx` — homepage/About additions (Dec 2026).
 - `app/api/contact/route.ts` — validation and SMTP delivery.

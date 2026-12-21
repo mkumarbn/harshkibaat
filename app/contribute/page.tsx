@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import QRCode from "qrcode";
 import CopyButton from "@/components/copy-button";
 import SocialIcon, { socialLinks } from "@/components/social-icon";
-import { PAYPAL_URL, UPI_ID, UPI_PAYEE_NAME, WHATSAPP_CHANNEL_URL, upiPaymentLink } from "@/lib/support";
+import { PAYPAL_URL, UPI_ID, UPI_PAYEE_NAME, UPI_QR_IMAGE, WHATSAPP_CHANNEL_URL, upiPaymentLink } from "@/lib/support";
 
 export const metadata: Metadata = {
   title: "Contribute to Harsh ki Baat",
@@ -43,12 +43,8 @@ const otherWays = [
   },
 ];
 
-export default async function ContributePage() {
+export default function ContributePage() {
   const upiLink = upiPaymentLink();
-  // Built from UPI_ID at build time, so the QR code always matches the ID shown beside it.
-  const qrSvg = upiLink
-    ? await QRCode.toString(upiLink, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0e1a30", light: "#ffffff" } })
-    : null;
 
   return (
     <main id="main-content">
@@ -66,9 +62,11 @@ export default async function ContributePage() {
           <article className="contribute-card contribute-upi">
             <p className="contribute-card-label">IN INDIA · UPI</p>
             <h2>Scan and pay with any UPI app</h2>
-            {upiLink && qrSvg ? (
+            {upiLink ? (
               <>
-                <div className="contribute-qr" role="img" aria-label={`UPI QR code for ${UPI_ID}`} dangerouslySetInnerHTML={{ __html: qrSvg }} />
+                <div className="contribute-qr">
+                  <Image src={UPI_QR_IMAGE} alt={`UPI QR code to pay ${UPI_PAYEE_NAME} (${UPI_ID})`} width={484} height={484} sizes="250px" priority />
+                </div>
                 <p className="contribute-apps">Google Pay · PhonePe · Paytm · BHIM · any bank app</p>
                 <div className="contribute-upi-id">
                   <span>UPI ID</span>

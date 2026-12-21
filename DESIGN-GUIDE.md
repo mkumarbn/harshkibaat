@@ -45,9 +45,11 @@ reference, in the site's own style:
    `lib/support.ts`): UPI card (QR code + UPI ID with Copy + "Pay with UPI
    app" button on phones), PayPal card for supporters abroad, a "voluntary,
    any amount" panel, four free ways to help, and a collaborations block.
-   The QR code is generated from `UPI_ID` at build time, so it always matches
-   the ID shown. While `UPI_ID` is empty the UPI card asks people to message
-   on WhatsApp instead.
+   The QR code is Harsh's own (`public/upi-qr.png`, cropped from
+   `../Extra/QRCode.jpeg`). It decodes to UPI ID `harsh.ntimes-1@okaxis`,
+   payee "Harsh Kumar", which match `UPI_ID` and `UPI_PAYEE_NAME`. If the QR
+   is replaced, decode the new one and update both. If `UPI_ID` is emptied,
+   the UPI card asks people to message on WhatsApp instead.
 2. **Contribute tab**: red button in the tab bar, at the right on desktop and
    third on phones so it's visible without scrolling. Footer links too.
 3. **Homepage support band** (`components/support-band.tsx`) after the
@@ -263,8 +265,6 @@ load Facebook posts" and falls back to the embed.
 
 ## Open items
 
-- `UPI_ID` in `lib/support.ts` is empty: the UPI ID from Harsh's Instagram
-  QR post is needed. Confirm the payee name (`UPI_PAYEE_NAME`) too.
 - Amazon product links for the four book editions. A larger English
   *Hattrick of Rising Hindutva* cover would help: the current one is only
   250×400 pixels.
